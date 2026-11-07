@@ -407,6 +407,64 @@ This leaks information about the plaintexts and can allow the cipher to be broke
 
 ---
 
+## 13. Pseudorandom Number Generators (PRNG)
+
+Cryptographic systems need random values for generating keys, nonces, and other security-sensitive parameters.
+
+A pseudorandom number generator produces sequences of values using a deterministic algorithm.
+
+If the same algorithm starts with the same seed and configuration, it produces the same sequence.
+
+This is useful for reproducible experiments.
+
+### Python example
+
+Install:
+
+```bash
+pip install randomgen numpy
+```
+
+```python
+from numpy.random import Generator
+from randomgen import ChaCha, AESCounter
+
+# Create a seeded generator.
+rg = Generator(AESCounter(12345, mode="Sequence"))
+
+print(rg)
+
+# Generate ten numbers between 0 and 999.
+for i in range(10):
+    res = rg.random() * 1000
+    print(int(res))
+```
+
+### Alternative: ChaCha
+
+```python
+from numpy.random import Generator
+from randomgen import ChaCha
+
+rg = Generator(ChaCha(1234))
+
+for i in range(10):
+    print(int(rg.random() * 1000))
+```
+
+### Why does the sequence repeat?
+
+A PRNG uses an internal state.
+
+Given the same initial seed, algorithm, and configuration, it evolves through the same states and produces the same sequence.
+
+Changing the seed generally changes the sequence.
+
+**Security note:** Fixed seeds are useful for teaching and testing, but real cryptographic keys must use unpredictable randomness from a cryptographically secure source, such as Python's `secrets` module.
+
+
+---
+
 # Message Integrity
 
 Make sure the files/messages have not been changed.
@@ -2281,60 +2339,7 @@ The original message is recovered.
 
 ---
 
-## 13. Pseudorandom Number Generators (PRNG)
 
-Cryptographic systems need random values for generating keys, nonces, and other security-sensitive parameters.
-
-A pseudorandom number generator produces sequences of values using a deterministic algorithm.
-
-If the same algorithm starts with the same seed and configuration, it produces the same sequence.
-
-This is useful for reproducible experiments.
-
-### Python example
-
-Install:
-
-```bash
-pip install randomgen numpy
-```
-
-```python
-from numpy.random import Generator
-from randomgen import ChaCha, AESCounter
-
-# Create a seeded generator.
-rg = Generator(AESCounter(12345, mode="Sequence"))
-
-print(rg)
-
-# Generate ten numbers between 0 and 999.
-for i in range(10):
-    res = rg.random() * 1000
-    print(int(res))
-```
-
-### Alternative: ChaCha
-
-```python
-from numpy.random import Generator
-from randomgen import ChaCha
-
-rg = Generator(ChaCha(1234))
-
-for i in range(10):
-    print(int(rg.random() * 1000))
-```
-
-### Why does the sequence repeat?
-
-A PRNG uses an internal state.
-
-Given the same initial seed, algorithm, and configuration, it evolves through the same states and produces the same sequence.
-
-Changing the seed generally changes the sequence.
-
-**Security note:** Fixed seeds are useful for teaching and testing, but real cryptographic keys must use unpredictable randomness from a cryptographically secure source, such as Python's `secrets` module.
 
 ---
 
@@ -2351,7 +2356,7 @@ The mathematical foundations covered in this lesson are:
 - **Modular inverse:** Finding `d` such that `ed ≡ 1 (mod phi)`.
 - **RSA:** Public-key cryptography based on modular exponentiation and the difficulty of factoring large integers.
 - **ElGamal:** Public-key cryptography based on the discrete logarithm problem.
-- **PRNG:** Deterministic generation of pseudorandom sequences.
+
 
 These concepts provide the foundation for understanding modern public-key cryptography.
 
