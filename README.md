@@ -1553,13 +1553,811 @@ These steps give AES its strength:
 
 
 
-
-
+---
 
 
 ---
 
+---
+---
 
+
+
+# Cryptography by Hand: RSA, Prime Factorization, ElGamal, and Random Numbers
+
+## 1. Introduction to RSA
+
+RSA is a public-key cryptographic algorithm developed by Ron Rivest, Adi Shamir, and Leonard Adleman in 1977.
+
+RSA uses two keys:
+
+- **Public key:** Used to encrypt messages.
+- **Private key:** Used to decrypt messages.
+
+The public key can be shared with everyone. The private key must remain secret.
+
+RSA relies on properties of prime numbers, modular arithmetic, and the difficulty of factoring very large integers.
+
+RSA is used in public-key cryptography, including digital signatures and secure key establishment.
+
+---
+
+## 2. Prime Numbers and Factorization
+
+A **prime number** is a positive integer greater than 1 that has exactly two positive divisors: 1 and itself.
+
+Examples:
+
+2, 3, 5, 7, 11, 13, 17, 19, 23
+
+### What are factors?
+
+Factors are numbers multiplied together to produce another number.
+
+For example:
+
+```text
+2 × 3 = 6
+```
+
+Both 2 and 3 are factors of 6.
+
+### Example 1: Prime factorization of 12
+
+```text
+12 ÷ 2 = 6
+ 6 ÷ 2 = 3
+```
+
+Therefore:
+
+```text
+12 = 2 × 2 × 3
+```
+
+Both 2 and 3 are prime numbers.
+
+### Example 2: Prime factorization of 48
+
+We can construct a factor tree:
+
+```text
+          48
+         /  \
+        8    6
+       / \  / \
+      4   2 3  2
+     / \
+    2   2
+```
+
+Therefore:
+
+```text
+48 = 2 × 2 × 2 × 2 × 3
+```
+
+Or:
+
+$$48 = 2^4 \times 3$$
+
+### Why is factorization important for RSA?
+
+RSA uses a number:
+
+$$n = p \times q$$
+
+where `p` and `q` are large prime numbers.
+
+Multiplying two large primes is easy for a computer.
+
+However, recovering the original prime factors from a sufficiently large `n` can be computationally difficult.
+
+This is a fundamental source of RSA's security.
+
+---
+
+## 3. Greatest Common Divisor (GCD)
+
+The **Greatest Common Divisor (GCD)** is the largest positive integer that divides two integers without leaving a remainder.
+
+### Example
+
+Find:
+
+$$\gcd(12,18)$$
+
+Factors of 12:
+
+```text
+1, 2, 3, 4, 6, 12
+```
+
+Factors of 18:
+
+```text
+1, 2, 3, 6, 9, 18
+```
+
+The greatest common factor is 6.
+
+Therefore:
+
+$$\gcd(12,18)=6$$
+
+Two numbers are called **coprime** when their GCD is 1.
+
+For example:
+
+$$\gcd(17,3120)=1$$
+
+This property is important when choosing RSA exponents.
+
+---
+
+## 4. RSA Key Generation Algorithm
+
+RSA involves a public key and a private key.
+
+The public key is:
+
+$$(n,e)$$
+
+The private key can be represented as:
+
+$$(n,d)$$
+
+### Step 1: Select two prime numbers
+
+Choose two distinct prime numbers:
+
+$$p,\ q$$
+
+These should be randomly generated and very large in real RSA systems.
+
+### Step 2: Compute the modulus
+
+$$n=pq$$
+
+The value `n` is used by both the public and private keys.
+
+### Step 3: Compute Euler's totient
+
+For two distinct primes:
+
+$$\phi(n)=(p-1)(q-1)$$
+
+Here, $\phi$ is Euler's totient function.
+
+### Step 4: Select the public exponent
+
+Choose `e` such that:
+
+$$1<e<\phi(n)$$
+
+and:
+
+$$\gcd(e,\phi(n))=1$$
+
+A commonly used public exponent is:
+
+$$e=65537=2^{16}+1$$
+
+It must satisfy the required coprimality condition.
+
+### Step 5: Compute the private exponent
+
+Find `d` such that:
+
+$$ed\equiv1\pmod{\phi(n)}$$
+
+This means that dividing `ed` by $\phi(n)$ leaves a remainder of 1.
+
+The value `d` is the modular multiplicative inverse of `e`.
+
+It can be calculated using the Extended Euclidean Algorithm.
+
+---
+
+## 5. RSA Worked Example
+
+Choose:
+
+$$p=17,\quad q=43$$
+
+### Step 1: Compute n
+
+$$n=17\times43=731$$
+
+### Step 2: Compute phi
+
+$$\phi(n)=(17-1)(43-1)$$
+
+$$\phi(n)=16\times42=672$$
+
+### Step 3: Select e
+
+Choose:
+
+$$e=13$$
+
+Check:
+
+$$\gcd(13,672)=1$$
+
+Therefore, 13 is a valid public exponent.
+
+### Step 4: Compute d
+
+We need:
+
+$$13d\equiv1\pmod{672}$$
+
+Choose:
+
+$$d=517$$
+
+Verify:
+
+$$13\times517=6721$$
+
+$$6721=10(672)+1$$
+
+Therefore:
+
+$$6721\bmod672=1$$
+
+Our keys are:
+
+**Public key:**
+
+$$(731,13)$$
+
+**Private key:**
+
+$$(731,517)$$
+
+These numbers are for learning only and are not secure for real encryption.
+
+---
+
+## 6. RSA Encryption and Decryption
+
+Let:
+
+- `m` = original message represented as an integer
+- `c` = encrypted message (ciphertext)
+- `e` = public exponent
+- `d` = private exponent
+- `n` = modulus
+
+### Encryption
+
+$$c=m^e\bmod n$$
+
+### Decryption
+
+$$m=c^d\bmod n$$
+
+For the basic mathematical demonstration, the message must satisfy:
+
+$$0\le m<n$$
+
+### Why does decryption work?
+
+Encryption produces:
+
+$$c\equiv m^e\pmod n$$
+
+Decryption produces:
+
+$$c^d\equiv m^{ed}\pmod n$$
+
+Because:
+
+$$ed\equiv1\pmod{\phi(n)}$$
+
+and `n` is the product of two distinct primes, Fermat's Little Theorem and the Chinese Remainder Theorem establish:
+
+$$m^{ed}\equiv m\pmod n$$
+
+Therefore:
+
+$$c^d\equiv m\pmod n$$
+
+The original message is recovered.
+
+**Important:** Real RSA encryption requires secure padding, such as OAEP. The unpadded equations shown here are educational.
+
+---
+
+## 7. RSA Numerical Example: Encryption
+
+Choose:
+
+$$p=5,\quad q=3$$
+
+Calculate:
+
+$$n=5\times3=15$$
+
+$$\phi(n)=(5-1)(3-1)=8$$
+
+Choose:
+
+$$e=3$$
+
+Find `d`:
+
+$$3d\equiv1\pmod8$$
+
+The answer is:
+
+$$d=3$$
+
+Because:
+
+$$3\times3=9$$
+
+$$9\bmod8=1$$
+
+Public key:
+
+$$(15,3)$$
+
+Private key:
+
+$$(15,3)$$
+
+In this tiny example, the public and private exponents happen to be equal. This is not suitable for a secure RSA system.
+
+### Encrypt the message 7
+
+$$m=7$$
+
+$$c=7^3\bmod15$$
+
+$$c=343\bmod15$$
+
+$$c=13$$
+
+The encrypted message is:
+
+$$c=13$$
+
+### Decrypt the message
+
+$$m=13^3\bmod15$$
+
+$$m=2197\bmod15$$
+
+$$m=7$$
+
+We successfully recovered the original message.
+
+---
+
+## 8. RSA Exam Example
+
+Assume:
+
+$$p=61,\quad q=53$$
+
+### Calculate phi
+
+$$\phi(n)=(61-1)(53-1)$$
+
+$$\phi(n)=60\times52=3120$$
+
+### Calculate n
+
+$$n=61\times53=3233$$
+
+### Choose e
+
+Options:
+
+```text
+17 or 4000
+```
+
+We select:
+
+$$e=17$$
+
+Because:
+
+$$1<17<3120$$
+
+and:
+
+$$\gcd(17,3120)=1$$
+
+The value 4000 is not valid under these conditions.
+
+### Compute d
+
+We need:
+
+$$17d\equiv1\pmod{3120}$$
+
+Choose:
+
+$$d=2753$$
+
+Verify:
+
+$$2753\times17=46801$$
+
+Now:
+
+$$46801=15(3120)+1$$
+
+Therefore:
+
+$$46801\bmod3120=1$$
+
+The keys are:
+
+Public:
+
+$$(3233,17)$$
+
+Private:
+
+$$(3233,2753)$$
+
+### Encrypt m = 65
+
+$$c=65^{17}\bmod3233$$
+
+$$c=2790$$
+
+### Decrypt c = 2790
+
+$$m=2790^{2753}\bmod3233$$
+
+$$m=65$$
+
+The original message is recovered.
+
+---
+
+## 9. How RSA Can Be Attacked Through Factorization
+
+Suppose an attacker knows:
+
+$$n=55$$
+
+and:
+
+$$e=7$$
+
+These values are public.
+
+The attacker wants to determine the private exponent `d`.
+
+### Step 1: Factor n
+
+$$55=5\times11$$
+
+Therefore:
+
+$$p=5,\quad q=11$$
+
+### Step 2: Calculate phi
+
+$$\phi(55)=(5-1)(11-1)$$
+
+$$\phi(55)=4\times10=40$$
+
+### Step 3: Recover d
+
+The attacker must solve:
+
+$$7d\equiv1\pmod{40}$$
+
+Try:
+
+$$d=23$$
+
+Because:
+
+$$7\times23=161$$
+
+$$161\bmod40=1$$
+
+Therefore:
+
+$$d=23$$
+
+The attacker has recovered a valid private exponent.
+
+**Conclusion:** If an attacker can factor the RSA modulus into its prime components, the attacker can calculate the private exponent.
+
+For real RSA, the primes are chosen sufficiently large to make this attack computationally infeasible with currently known classical algorithms.
+
+---
+
+## 10. Modular Arithmetic
+
+Modular arithmetic deals with remainders.
+
+For example:
+
+$$17\bmod5=2$$
+
+Because:
+
+$$17=3(5)+2$$
+
+The remainder is 2.
+
+### Modular equivalence
+
+The expression:
+
+$$a\equiv b\pmod n$$
+
+means that `a` and `b` have the same remainder when divided by `n`.
+
+For example:
+
+$$17\equiv2\pmod5$$
+
+### RSA modular inverse
+
+The equation:
+
+$$ed\equiv1\pmod{\phi(n)}$$
+
+means the product of `e` and `d` leaves a remainder of 1 after division by $\phi(n)$.
+
+For example:
+
+$$2753(17)\bmod3120=1$$
+
+This is the central relationship between RSA's public and private exponents.
+
+---
+
+## 11. ElGamal Encryption Algorithm
+
+ElGamal is a public-key encryption algorithm based on the discrete logarithm problem.
+
+It is closely related to Diffie-Hellman key exchange.
+
+ElGamal consists of:
+
+1. Key generation
+2. Encryption
+3. Decryption
+
+### Key generation
+
+Choose a large prime number:
+
+$$p$$
+
+Choose a suitable generator:
+
+$$g$$
+
+Choose a private exponent:
+
+$$x$$
+
+Compute:
+
+$$y=g^x\bmod p$$
+
+The public key is:
+
+$$(p,g,y)$$
+
+The private key is:
+
+$$x$$
+
+### Encryption
+
+Choose a fresh random integer:
+
+$$k$$
+
+Compute:
+
+$$a=g^k\bmod p$$
+
+Compute:
+
+$$b=My^k\bmod p$$
+
+The ciphertext is:
+
+$$(a,b)$$
+
+Here, `M` represents the message as an integer modulo `p`.
+
+### Decryption
+
+Compute:
+
+$$s=a^x\bmod p$$
+
+Recover the message using the modular inverse:
+
+$$M=b\,s^{-1}\bmod p$$
+
+This works because:
+
+$$a^x=(g^k)^x=g^{kx}$$
+
+and:
+
+$$y^k=(g^x)^k=g^{xk}$$
+
+Both expressions produce the same shared secret.
+
+---
+
+## 12. ElGamal Numerical Example
+
+Choose:
+
+$$p=23$$
+
+$$g=5$$
+
+$$x=7$$
+
+Here, 5 is a generator of the multiplicative group modulo 23.
+
+### Generate the public key
+
+$$y=5^7\bmod23$$
+
+$$y=17$$
+
+Public key:
+
+$$(23,5,17)$$
+
+Private key:
+
+$$x=7$$
+
+### Encrypt a message
+
+Choose:
+
+$$M=19$$
+
+Choose the random value:
+
+$$k=3$$
+
+Calculate:
+
+$$a=5^3\bmod23$$
+
+$$a=10$$
+
+Calculate:
+
+$$b=19(17^3)\bmod23$$
+
+Since:
+
+$$17^3\bmod23=14$$
+
+We obtain:
+
+$$b=19(14)\bmod23=13$$
+
+Ciphertext:
+
+$$(10,13)$$
+
+### Decrypt
+
+Calculate:
+
+$$s=10^7\bmod23$$
+
+$$s=14$$
+
+The modular inverse of 14 modulo 23 is 5 because:
+
+$$14(5)\bmod23=1$$
+
+Recover:
+
+$$M=13(5)\bmod23$$
+
+$$M=19$$
+
+The original message is recovered.
+
+---
+
+## 13. Pseudorandom Number Generators (PRNG)
+
+Cryptographic systems need random values for generating keys, nonces, and other security-sensitive parameters.
+
+A pseudorandom number generator produces sequences of values using a deterministic algorithm.
+
+If the same algorithm starts with the same seed and configuration, it produces the same sequence.
+
+This is useful for reproducible experiments.
+
+### Python example
+
+Install:
+
+```bash
+pip install randomgen numpy
+```
+
+```python
+from numpy.random import Generator
+from randomgen import ChaCha, AESCounter
+
+# Create a seeded generator.
+rg = Generator(AESCounter(12345, mode="Sequence"))
+
+print(rg)
+
+# Generate ten numbers between 0 and 999.
+for i in range(10):
+    res = rg.random() * 1000
+    print(int(res))
+```
+
+### Alternative: ChaCha
+
+```python
+from numpy.random import Generator
+from randomgen import ChaCha
+
+rg = Generator(ChaCha(1234))
+
+for i in range(10):
+    print(int(rg.random() * 1000))
+```
+
+### Why does the sequence repeat?
+
+A PRNG uses an internal state.
+
+Given the same initial seed, algorithm, and configuration, it evolves through the same states and produces the same sequence.
+
+Changing the seed generally changes the sequence.
+
+**Security note:** Fixed seeds are useful for teaching and testing, but real cryptographic keys must use unpredictable randomness from a cryptographically secure source, such as Python's `secrets` module.
+
+---
+
+## 14. Summary
+
+The mathematical foundations covered in this lesson are:
+
+- **Prime numbers:** Integers greater than 1 divisible only by 1 and themselves.
+- **Prime factorization:** Expressing an integer as a product of prime numbers.
+- **GCD:** Finding the greatest common divisor of two integers.
+- **Coprime numbers:** Numbers whose GCD is 1.
+- **Modular arithmetic:** Calculations involving remainders.
+- **Euler's totient:** Counting positive integers up to `n` that are coprime to `n`.
+- **Modular inverse:** Finding `d` such that `ed ≡ 1 (mod phi)`.
+- **RSA:** Public-key cryptography based on modular exponentiation and the difficulty of factoring large integers.
+- **ElGamal:** Public-key cryptography based on the discrete logarithm problem.
+- **PRNG:** Deterministic generation of pseudorandom sequences.
+
+These concepts provide the foundation for understanding modern public-key cryptography.
+
+
+
+---
 ---
 
 
