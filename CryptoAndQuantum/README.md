@@ -3,6 +3,143 @@
 * https://github.com/rcalix1/quantumComputing
 * 
 
+---
+
+## Shor's Technique
+
+
+```python
+
+
+# --------------------------------------------------
+# Install Qiskit in Google Colab
+# --------------------------------------------------
+
+!pip install -q qiskit qiskit-aer
+
+from math import gcd
+from random import randint
+
+from qiskit import QuantumCircuit
+from qiskit import QuantumRegister, ClassicalRegister
+from qiskit import transpile
+from qiskit_aer import AerSimulator
+
+qasm_sim = AerSimulator()
+
+
+# --------------------------------------------------
+# Period finding
+# --------------------------------------------------
+
+def period(a, N):
+
+    available_qubits = 16
+
+    if N >= 2 ** available_qubits:
+        raise ValueError("N is too large")
+
+    x = 1
+    r = 0
+
+    # Classical modular period finding
+    while True:
+
+        x = (x * a) % N
+        r += 1
+
+        if x == 1:
+            break
+
+    # Quantum circuit demonstrating the final state
+    qr = QuantumRegister(available_qubits)
+    cr = ClassicalRegister(available_qubits)
+    qc = QuantumCircuit(qr, cr)
+
+    for i in range(available_qubits):
+        if (x >> i) & 1:
+            qc.x(qr[i])
+
+    qc.measure(qr, cr)
+
+    compiled = transpile(qc, qasm_sim)
+
+    result = qasm_sim.run(
+        compiled, shots=1024
+    ).result()
+
+    counts = result.get_counts()
+
+    print(qc)
+    print("Measurement:", counts)
+    print("Period:", r)
+
+    return r
+
+
+# --------------------------------------------------
+# Shor's factorization procedure
+# --------------------------------------------------
+
+def shors_breaker(N):
+
+    N = int(N)
+
+    assert N > 2, "Input must be greater than 2"
+
+    while True:
+
+        a = randint(2, N - 1)
+
+        g = gcd(a, N)
+
+        if g != 1:
+            return g, N // g
+
+        r = period(a, N)
+
+        if r % 2 != 0:
+            continue
+
+        x = pow(a, r // 2, N)
+
+        if x == N - 1 or x == 1:
+            continue
+
+        p = gcd(x + 1, N)
+        q = gcd(x - 1, N)
+
+        if p == 1 or q == 1:
+            continue
+
+        if p * q == N:
+            return p, q
+
+
+# --------------------------------------------------
+# Number to factorize
+# --------------------------------------------------
+
+N = 3233
+
+
+# --------------------------------------------------
+# Run algorithm
+# --------------------------------------------------
+
+res = shors_breaker(N)
+
+print("\nNumber:", N)
+print("Prime factors:", res)
+print("Verification:", res[0] * res[1])
+
+
+
+```
+
+
+
+
 
 
 ---
